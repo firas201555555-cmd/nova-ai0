@@ -3,205 +3,266 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NOVA ✦ AI Image Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOVA AI — Galaxy Edition</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+
+:root{
+ --bg:#070814;--panel:#101226;--purple:#925cff;
+ --blue:#28c9ff;--text:#f6f3ff;--muted:#9293ae;
+}
 *{box-sizing:border-box}
 body{
- margin:0;background:#080817;color:white;
- font-family:Arial,sans-serif;
- background-image:radial-gradient(ellipse at top,#25205a 0%,#080817 65%);
- min-height:100vh
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Cairo,sans-serif;min-height:100vh;overflow:hidden;
 }
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;
+ background:
+ radial-gradient(ellipse at 15% 15%,#5724a52c,transparent 40%),
+ radial-gradient(ellipse at 85% 80%,#087ba32c,transparent 40%);
+}
+.app{display:flex;height:100vh;position:relative}
+.sidebar{
+ width:270px;background:#0d0e20dd;
+ border-left:1px solid #ffffff12;padding:22px;
+ display:flex;flex-direction:column;gap:18px;
+ backdrop-filter:blur(25px);
+}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--purple);text-shadow:0 0 20px var(--purple)}
+.new{
+ border:1px solid #925cff66;background:#925cff19;color:white;
+ padding:13px;border-radius:13px;font:inherit;cursor:pointer;
+}
+.new:hover{background:#925cff44}
+.side-title{color:var(--muted);font-size:12px}
+#history{overflow:auto;flex:1}
+.history-item{
+ padding:11px;border-radius:10px;color:#c6c5d8;
+ cursor:pointer;overflow:hidden;text-overflow:ellipsis;
+ white-space:nowrap;font-size:13px;
+}
+.history-item:hover{background:#ffffff10}
+.profile{
+ padding:13px;background:#ffffff09;border-radius:14px;
+ font-size:13px;color:#c5c5db
+}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
 header{
- padding:22px;text-align:center;
- border-bottom:1px solid #ffffff20;
- background:#101024aa
+ height:75px;border-bottom:1px solid #ffffff10;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 28px;background:#0b0c1a66;backdrop-filter:blur(20px)
 }
-.logo{font-size:29px;font-weight:bold;color:#b9a0ff}
-header p{color:#aaa}
-nav{display:flex;justify-content:center;gap:10px;padding:18px;flex-wrap:wrap}
-button{
- background:linear-gradient(120deg,#713cff,#267dff);
- color:white;border:0;padding:12px 20px;
- border-radius:12px;cursor:pointer;font-size:15px
+.status{color:#73edc1;font-size:12px}
+.header-btn{
+ border:1px solid #ffffff18;background:#ffffff09;color:white;
+ border-radius:10px;padding:8px 13px;cursor:pointer
 }
-button:hover{filter:brightness(1.2)}
-main{max-width:900px;margin:auto;padding:20px}
-.panel{
- background:#15152b;border:1px solid #ffffff18;
- border-radius:20px;padding:22px;margin-bottom:20px;
- box-shadow:0 10px 40px #0005
+#chat{
+ flex:1;overflow:auto;padding:30px 7%;
+ display:flex;flex-direction:column;gap:20px;
 }
-h2{color:#c5aaff}
+.welcome{text-align:center;margin:auto;max-width:600px}
+.orb{
+ width:90px;height:90px;margin:0 auto 22px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#e2d3ff,#925cff 30%,#28205d 70%);
+ box-shadow:0 0 30px #925cff88,0 0 90px #925cff33;
+ animation:float 4s ease-in-out infinite;
+}
+@keyframes float{50%{transform:translateY(-9px);box-shadow:0 0 55px #925cffaa}}
+.welcome h1{font-size:34px;margin:5px}
+.welcome h1 span{
+ background:linear-gradient(90deg,#c29aff,#42d9ff);
+ -webkit-background-clip:text;color:transparent
+}
+.welcome p{color:var(--muted)}
+.suggestions{
+ display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:25px
+}
+.suggestions button{
+ background:#ffffff09;color:#d9d6ed;
+ border:1px solid #ffffff17;padding:10px 15px;border-radius:12px;
+ cursor:pointer;font-family:inherit
+}
+.suggestions button:hover{border-color:var(--purple)}
+.message{
+ max-width:850px;width:fit-content;padding:15px 19px;
+ border-radius:17px;line-height:1.9;white-space:pre-wrap;
+ overflow-wrap:anywhere
+}
+.user{
+ align-self:flex-start;background:linear-gradient(135deg,#6e43c9,#43318b);
+ border:1px solid #b28cff55
+}
+.ai{
+ align-self:flex-end;background:#15172b;
+ border:1px solid #ffffff15
+}
+.composer-area{padding:15px 7% 22px}
+.composer{
+ max-width:950px;margin:auto;padding:10px;
+ border:1px solid #925cff77;border-radius:20px;
+ background:#121326ee;box-shadow:0 0 35px #925cff16;
+ display:flex;align-items:flex-end;gap:10px
+}
 textarea{
- width:100%;min-height:120px;resize:vertical;
- background:#09091a;color:white;border:1px solid #6650a8;
- border-radius:12px;padding:15px;font-size:16px
+ flex:1;resize:none;max-height:160px;min-height:45px;
+ background:transparent;border:0;outline:0;color:white;
+ font:inherit;padding:10px
 }
-input[type=file]{
- width:100%;padding:15px;background:#09091a;
- border-radius:12px;color:white;margin:12px 0
+.send{
+ width:47px;height:47px;border:0;border-radius:14px;
+ background:linear-gradient(135deg,#a16aff,#397eff);
+ color:white;font-size:21px;cursor:pointer
 }
-.preview{max-width:100%;max-height:350px;border-radius:14px;margin-top:12px}
-#result{width:100%;border-radius:16px;margin-top:20px;display:none}
-#status{color:#c4b2ff;margin-top:15px}
-#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-#gallery img{width:100%;border-radius:12px}
-.hidden{display:none}
+.send:hover{filter:brightness(1.2)}
+.footer{text-align:center;color:#777991;font-size:10px;margin-top:9px}
+@media(max-width:700px){
+ .sidebar{width:65px;padding:12px 7px;align-items:center}
+ .logo{font-size:15px}.logo small,.side-title,.new span,
+ .profile,#history{display:none}
+ .new{font-size:20px;padding:10px}
+ header{padding:0 13px}
+ #chat{padding:20px 5%}
+ .welcome h1{font-size:25px}
+ .composer-area{padding:10px}
+}
 </style>
 </head>
 <body>
-
-<header>
- <div class="logo">✦ NOVA AI</div>
- <h1>GALAXY IMAGE STUDIO</h1>
- <p>استوديو الذكاء الاصطناعي لتوليد الصور وتعديلها</p>
-</header>
-
-<nav>
- <button onclick="showTab('create')">🎨 توليد الصور</button>
- <button onclick="showTab('edit')">🪄 تعديل الصور</button>
- <button onclick="showTab('gallery')">🖼️ معرض الصور</button>
-</nav>
+<div class="app">
+<aside class="sidebar">
+ <div class="logo">NOVA <span>✦</span><small> AI</small></div>
+ <button class="new" onclick="newChat()">＋ <span>محادثة جديدة</span></button>
+ <div class="side-title">محادثاتك</div>
+ <div id="history"></div>
+ <div class="profile">✦ NOVA AI<br><span>مساعدك الذكي</span></div>
+</aside>
 
 <main>
+<header>
+ <div><b>NOVA AI</b> <span style="color:#aaa;font-size:12px"> / Galaxy Edition</span></div>
+ <div><span class="status">● النظام جاهز</span>
+ <button class="header-btn" onclick="settings()">⚙</button></div>
+</header>
 
-<section id="create" class="panel">
- <h2>🎨 توليد صورة جديدة</h2>
- <textarea id="prompt" placeholder="صف الصورة التي تريد إنشاءها بالتفصيل..."></textarea>
- <button onclick="generate(false)">✨ أنشئ الصورة</button>
- <p id="status"></p>
- <img id="result" alt="الصورة المولدة">
- <button id="download" class="hidden" onclick="downloadImage()">⬇️ تحميل الصورة</button>
+<section id="chat">
+ <div class="welcome" id="welcome">
+  <div class="orb"></div>
+  <h1>مرحباً بك في <span>NOVA AI</span></h1>
+  <p>عقلك الرقمي، أفكار بلا حدود.</p>
+  <div class="suggestions">
+   <button onclick="suggest('علمني شيئاً جديداً')">✦ تعلم شيئاً</button>
+   <button onclick="suggest('اكتب لي كود HTML احترافي')">⌘ البرمجة</button>
+   <button onclick="suggest('اقترح فكرة مشروع مبتكر')">🚀 أفكار مشاريع</button>
+  </div>
+ </div>
 </section>
 
-<section id="edit" class="panel hidden">
- <h2>🪄 تعديل صورة</h2>
- <p>ارفع صورة واكتب التعديلات التي تريدها.</p>
- <input type="file" id="source" accept="image/*">
- <img id="preview" class="preview hidden" alt="الصورة الأصلية">
- <textarea id="editPrompt" placeholder="مثلاً: اجعل الخلفية مدينة مستقبلية مع الحفاظ على العنصر الرئيسي..."></textarea>
- <button onclick="generate(true)">🪄 عدّل الصورة</button>
- <p id="editStatus"></p>
- <img id="editResult" class="preview hidden" alt="الصورة المعدلة">
-</section>
-
-<section id="gallery" class="panel hidden">
- <h2>🖼️ معرض NOVA</h2>
- <div id="images"></div>
- <p id="empty">ستظهر صورك هنا بعد توليدها.</p>
-</section>
-
+<div class="composer-area">
+ <div class="composer">
+  <textarea id="prompt" placeholder="اكتب رسالتك إلى NOVA..." rows="1"
+  onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"></textarea>
+  <button class="send" onclick="send()">➤</button>
+ </div>
+ <div class="footer">NOVA AI · GALAXY EDITION · تحقق من المعلومات المهمة دائماً</div>
+</div>
 </main>
+</div>
 
 <script>
-let currentImage = "";
+let API_KEY=localStorage.getItem("nova_key")||"";
+let MODEL=localStorage.getItem("nova_model")||"gemini-3.5-flash-lite";
+let chats=[];
+let current=[];
+try{
+ const old=JSON.parse(localStorage.getItem("nova_chats")||"[]");
+ chats=Array.isArray(old)?old:[];
+}catch(e){chats=[]}
 
-function showTab(id){
- document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
- document.getElementById(id).classList.remove('hidden');
- if(id==='gallery') renderGallery();
+function save(){
+ localStorage.setItem("nova_chats",JSON.stringify(chats));
 }
-
-const source = document.getElementById('source');
-source.addEventListener('change',()=>{
- const file=source.files[0];
- if(!file)return;
- const reader=new FileReader();
- reader.onload=e=>{
-  document.getElementById('preview').src=e.target.result;
-  document.getElementById('preview').classList.remove('hidden');
- };
- reader.readAsDataURL(file);
-});
-
-async function generate(edit){
- const prompt=document.getElementById(edit?'editPrompt':'prompt').value.trim();
- const status=document.getElementById(edit?'editStatus':'status');
- const result=document.getElementById(edit?'editResult':'result');
- const download=document.getElementById('download');
-
- if(!prompt){status.textContent='اكتب وصف الصورة أولاً.';return;}
-
- let imageData=null;
- if(edit){
-  const file=source.files[0];
-  if(!file){status.textContent='ارفع صورة أولاً.';return;}
-  imageData=await toBase64(file);
+function settings(){
+ let key=prompt("أدخل مفتاح Gemini API:",API_KEY);
+ if(key===null)return;
+ API_KEY=key.trim();
+ localStorage.setItem("nova_key",API_KEY);
+ let model=prompt("اسم النموذج:",MODEL);
+ if(model&&model.trim()){
+ MODEL=model.trim();localStorage.setItem("nova_model",MODEL);
  }
-
- status.textContent='🌌 NOVA يعمل على إنشاء الصورة...';
- result.classList.add('hidden');
- download.classList.add('hidden');
-
+ alert("تم حفظ الإعدادات!");
+}
+function newChat(){
+ if(current.length){
+  chats.unshift({id:Date.now(),messages:current.slice()});
+  chats=chats.slice(0,30);save();
+ }
+ current=[];
+ document.getElementById("chat").innerHTML="";
+ document.getElementById("chat").appendChild(makeWelcome());
+ renderHistory();
+}
+function makeWelcome(){
+ const d=document.createElement("div");d.className="welcome";
+ d.innerHTML='<div class="orb"></div><h1>مرحباً بك في <span>NOVA AI</span></h1><p>عقلك الرقمي، أفكار بلا حدود.</p>';
+ return d;
+}
+function renderHistory(){
+ const h=document.getElementById("history");h.innerHTML="";
+ chats.forEach((c,i)=>{
+  const d=document.createElement("div");d.className="history-item";
+  d.textContent="✦ "+(c.messages[0]?.text||"محادثة").slice(0,24);
+  d.onclick=()=>loadChat(i);h.appendChild(d);
+ });
+}
+function loadChat(i){
+ current=chats[i].messages.slice();
+ const box=document.getElementById("chat");box.innerHTML="";
+ current.forEach(m=>addMessage(m.text,m.role));
+}
+function suggest(t){document.getElementById("prompt").value=t;send()}
+function addMessage(text,role){
+ const box=document.getElementById("chat");
+ const d=document.createElement("div");
+ d.className="message "+(role==="user"?"user":"ai");
+ d.textContent=text;box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+async function send(){
+ const input=document.getElementById("prompt");
+ const text=input.value.trim();if(!text)return;
+ if(!API_KEY){alert("أدخل مفتاح Gemini أولاً من ⚙");settings();return}
+ input.value="";
+ document.getElementById("welcome")?.remove();
+ current.push({role:"user",text});
+ addMessage(text,"user");
+ const loading=document.createElement("div");
+ loading.className="message ai";loading.textContent="✦ NOVA يفكر...";
+ document.getElementById("chat").appendChild(loading);
  try{
-  const response=await fetch('/api/image',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({prompt,image:imageData})
-  });
-
+  const contents=current.map(m=>({
+   role:m.role==="user"?"user":"model",
+   parts:[{text:m.text}]
+  }));
+  const response=await fetch(
+   `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`,
+   {method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({contents})}
+  );
   const data=await response.json();
-  if(!response.ok)throw new Error(data.error||'تعذر إنشاء الصورة');
-
-  if(!data.image)throw new Error('لم يرجع الخادم صورة.');
-
-  currentImage=data.image;
-  result.src=currentImage;
-  result.classList.remove('hidden');
-
-  if(!edit)download.classList.remove('hidden');
-  else download.classList.remove('hidden');
-
-  status.textContent='✨ تم إنشاء الصورة بنجاح!';
-  saveImage(currentImage);
- }catch(error){
-  status.textContent='⚠️ '+error.message;
- }
+  if(!response.ok)throw new Error(data.error?.message||"حدث خطأ");
+  const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"لم يصل رد.";
+  loading.textContent=answer;
+  current.push({role:"model",text:answer});
+  chats.unshift({id:Date.now(),messages:current.slice()});
+  chats=chats.slice(0,30);save();renderHistory();
+ }catch(e){loading.textContent="⚠️ "+e.message}
 }
-
-function toBase64(file){
- return new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onload=()=>resolve(reader.result);
-  reader.onerror=reject;
-  reader.readAsDataURL(file);
- });
-}
-
-function downloadImage(){
- if(!currentImage)return;
- const a=document.createElement('a');
- a.href=currentImage;
- a.download='nova-image.png';
- a.click();
-}
-
-function saveImage(image){
- try{
-  let items=JSON.parse(localStorage.getItem('nova_gallery')||'[]');
-  if(!Array.isArray(items))items=[];
-  items.unshift(image);
-  items=items.slice(0,20);
-  localStorage.setItem('nova_gallery',JSON.stringify(items));
- }catch(e){
-  document.getElementById('status').textContent='تم إنشاء الصورة، لكن مساحة المعرض ممتلئة.';
- }
-}
-
-function renderGallery(){
- const items=JSON.parse(localStorage.getItem('nova_gallery')||'[]');
- const box=document.getElementById('images');
- box.innerHTML='';
- document.getElementById('empty').style.display=items.length?'none':'block';
- items.forEach((src)=>{
-  const img=document.createElement('img');
-  img.src=src;
-  box.appendChild(img);
- });
-}
+renderHistory();
 </script>
 </body>
 </html>
- 
+
