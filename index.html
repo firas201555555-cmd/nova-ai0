@@ -12,9 +12,187 @@
 :root{
  --bg:#070814;--panel:#101226;--purple:#925cff;
  --blue:#28c9ff;--text:#f6f3ff;--muted:#9293ae;
+}*{box-sizing:border-box}
+
+<div id="nova-model" dir="rtl">
+  <h2>🤖 NOVA MODEL 1.0</h2>
+  <p>نموذج ذكاء اصطناعي تجريبي يتعلم من الأمثلة.</p>
+  <div id="nova-chat" aria-live="polite"></div>
+  <form id="nova-form">
+    <input id="nova-input" placeholder="اكتب رسالة للنموذج..." autocomplete="off">
+    <button type="submit">إرسال</button>
+  </form>
+  <small id="nova-status">جارٍ تدريب الشبكة العصبية...</small>
+</div>
+
+<style>
+#nova-model {
+  max-width:650px; margin:30px auto; padding:20px;
+  background:#101020; color:white; border:1px solid #784cff;
+  border-radius:18px; font-family:Arial,sans-serif;
 }
-*{box-sizing:border-box}
-body{
+#nova-model h2 {color:#b58aff}
+#nova-chat {
+  height:260px; overflow:auto; padding:12px;
+  background:#080812; border-radius:12px; margin:15px 0;
+}
+.nova-msg {padding:10px; margin:8px 0; border-radius:10px}
+.nova-user {background:#29204c}
+.nova-ai {background:#17263d}
+#nova-form {display:flex; gap:8px}
+#nova-input {
+  flex:1; min-width:0; padding:12px; border-radius:9px;
+  border:1px solid #7850dd; background:#17172a; color:white;
+}
+#nova-form button {
+  background:#784cff; color:white; border:0;
+  border-radius:9px; padding:10px 18px; cursor:pointer;
+}
+#nova-status {color:#a99acb}
+</style>
+
+<script>
+(() => {
+  // أمثلة التدريب
+  const training = [
+    ["مرحبا", "greeting"], ["السلام عليكم", "greeting"],
+    ["اهلا", "greeting"], ["صباح الخير", "greeting"],
+    ["كيف حالك", "feeling"], ["كيفك", "feeling"],
+    ["من انت", "identity"], ["ما اسمك", "identity"],
+    ["ما هو اسمك", "identity"],
+    ["ماذا تستطيع ان تفعل", "ability"],
+    ["ما قدراتك", "ability"], ["ساعدني", "help"],
+    ["شكرا", "thanks"], ["بارك الله فيك", "thanks"],
+    ["الى اللقاء", "bye"], ["وداعا", "bye"]
+  ];
+
+  const answers = {
+    greeting: ["مرحباً! أنا NOVA، نموذجك الذكي التجريبي."],
+    feeling: ["أنا جاهز للعمل والتعلم! كيف أساعدك؟"],
+    identity: ["أنا NOVA MODEL 1.0، نموذج ذكاء اصطناعي تجريبي."],
+    ability: ["أستطيع التعرف على بعض الأنماط التي تعلمتها من بيانات التدريب."],
+    help: ["بالطبع! اكتب ما تريد وسأحاول مساعدتك."],
+    thanks: ["العفو! سعيد بمساعدتك."],
+    bye: ["إلى اللقاء! نراك قريباً."],
+    unknown: ["لم أتعلم الإجابة عن هذا بعد. أحتاج إلى أمثلة تدريب أكثر."]
+  };
+
+  // تجهيز المفردات
+  const normalize = s => s.toLowerCase()
+    .replace(/[ًٌٍَُِّْـ]/g, "")
+    .replace(/[؟?!،,.]/g, " ")
+    .trim();
+
+  const words = [...new Set(
+    training.flatMap(x => normalize(x[0]).split(/\s+/))
+  )];
+
+  const labels = Object.keys(answers).filter(x => x !== "unknown");
+  const data = training.map(([sentence, label]) => ({
+    x: words.map(w => normalize(sentence).split(/\s+/).includes(w) ? 1 : 0),
+    y: labels.indexOf(label)
+  }));
+
+  // شبكة عصبية صغيرة: طبقة مخفية + طبقة إخراج
+  const rand = () => (Math.random() - 0.5) * 0.2;
+  const inputSize = words.length, hiddenSize = 12, outputSize = labels.length;
+  const W1 = Array.from({length:hiddenSize}, () =>
+    Array.from({length:inputSize}, rand));
+  const b1 = Array(hiddenSize).fill(0);
+  const W2 = Array.from({length:outputSize}, () =>
+    Array.from({length:hiddenSize}, rand));
+  const b2 = Array(outputSize).fill(0);
+
+  const softmax = a => {
+    const m = Math.max(...a);
+    const ex = a.map(v => Math.exp(v-m));
+    const sum = ex.reduce((p,c) => p+c, 0);
+    return ex.map(v => v/sum);
+  };
+
+  function forward(x) {
+    const h = W1.map((row,i) =>
+      Math.tanh(row.reduce((s,w,j) => s+w*x[j], b1[i]))
+    );
+    const o = softmax(W2.map((row,i) =>
+      row.reduce((s,w,j) => s+w*h[j], b2[i])
+    ));
+    return {h,o};
+  }
+
+  // تدريب النموذج باستخدام الانتشار العكسي
+  function train() {
+    const rate = 0.08;
+    for (let epoch=0; epoch<900; epoch++) {
+      for (const sample of data) {
+        const {h,o} = forward(sample.x);
+        const error = o.map((v,i) => v-(i===sample.y ? 1 : 0));
+        const oldW2 = W2.map(row => [...row]);
+
+        for (let i=0;i<outputSize;i++) {
+          for (let j=0;j<hiddenSize;j++)
+            W2[i][j] -= rate*error[i]*h[j];
+          b2[i] -= rate*error[i];
+        }
+
+        for (let j=0;j<hiddenSize;j++) {
+          let delta=0;
+          for (let i=0;i<outputSize;i++)
+            delta += error[i]*oldW2[i][j];
+          delta *= (1-h[j]*h[j]);
+
+          for (let k=0;k<inputSize;k++)
+            W1[j][k] -= rate*delta*sample.x[k];
+          b1[j] -= rate*delta;
+        }
+      }
+    }
+  }
+
+  train();
+  document.getElementById("nova-status").textContent =
+    "تم تدريب النموذج بنجاح!";
+
+  const chat = document.getElementById("nova-chat");
+  function message(text, type) {
+    const div = document.createElement("div");
+    div.className = "nova-msg " + type;
+    div.textContent = text;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  document.getElementById("nova-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const input = document.getElementById("nova-input");
+    const text = input.value.trim();
+    if (!text) return;
+
+    message("أنت: " + text, "nova-user");
+    input.value = "";
+
+    const tokens = normalize(text).split(/\s+/);
+    const x = words.map(w => tokens.includes(w) ? 1 : 0);
+
+    if (!x.some(v => v)) {
+      message("NOVA: " + answers.unknown[0], "nova-ai");
+      return;
+    }
+
+    const result = forward(x).o;
+    const best = result.indexOf(Math.max(...result));
+    const confidence = result[best];
+
+    const reply = confidence < 0.55
+      ? answers.unknown[0]
+      : answers[labels[best]][0];
+
+    message("NOVA: " + reply, "nova-ai");
+  });
+})();
+</script>
+
+ body{
  margin:0;background:var(--bg);color:var(--text);
  font-family:Cairo,sans-serif;min-height:100vh;overflow:hidden;
 }
